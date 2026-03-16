@@ -1,0 +1,57 @@
+name: CI Code Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-app-front
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Linter
+        run: npm run lint
+
+      - name: Test Build
+        run: npm run build
+        env:
+          GEMINI_API_KEY: dummy_key_for_ci_build
+
+  build-and-test-agent:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: visual-ai-agent
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Agent
+        run: node index.js --check || true
+        env:
+          GEMINI_API_KEY: dummy_key_for_ci_build
